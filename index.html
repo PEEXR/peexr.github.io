@@ -98,6 +98,15 @@ dd{margin:0;font:700 32px/1.15 Libron,Georgia,serif}
  header{top:auto;bottom:max(14px,env(safe-area-inset-bottom))}
  header nav{gap:0}header a{flex-direction:column;justify-content:center;gap:2px;width:min(21.5vw,86px);min-height:50px;padding:0;font-size:13px;line-height:1.25}
 }
+/* liquid glass scrollbar; the browser's own is hidden only once the script has built this one */
+.sb{scrollbar-width:none}.sb::-webkit-scrollbar{display:none}
+#bar{position:fixed;z-index:3;right:4px;top:50%;height:clamp(170px,36vh,320px);transform:translateY(-50%);width:32px;touch-action:none;transition:opacity .4s}
+#bar[hidden]{display:none}
+#bar::before,#bar i{content:"";position:absolute;right:8px;width:14px;border-radius:12px;transition:width .25s,right .25s}
+#bar::before{top:0;bottom:0;background:linear-gradient(90deg,rgba(255,255,255,.5),rgba(255,255,255,.18) 55%,rgba(255,255,255,.4));-webkit-backdrop-filter:blur(6px) saturate(1.6);backdrop-filter:blur(6px) saturate(1.6);box-shadow:0 4px 14px rgba(var(--shade),.14),inset 0 0 0 1px rgba(255,255,255,.4),inset 1px 1px 1px rgba(255,255,255,.95),inset -1px -1px 1px rgba(255,255,255,.55),inset 0 0 5px rgba(var(--shade),.12)}
+#bar i{top:0;width:10px;right:10px;background:radial-gradient(60% 16px at 40% 9px,rgba(255,255,255,.95),rgba(255,255,255,0)),linear-gradient(90deg,rgba(255,255,255,.5),rgba(255,255,255,.05) 50%,rgba(255,255,255,.28)),rgba(var(--tint),.62);box-shadow:0 3px 8px rgba(var(--tint),.35),inset 0 0 0 1px rgba(255,255,255,.4),inset 0 -6px 8px -4px rgba(255,255,255,.55);cursor:grab}
+#bar:hover::before,#bar.drag::before{width:18px;right:6px}#bar:hover i,#bar.drag i{width:14px;right:8px}#bar.drag i{cursor:grabbing}
+@media(max-width:860px){#bar{right:0;height:26vh;width:14px;pointer-events:none;opacity:0}#bar.on{opacity:1}#bar::before{width:9px;right:3px}#bar i{width:6px;right:4.5px}}
 /* still pictures, used only where 3D graphics are unavailable */
 section{position:relative}.still{position:absolute;right:2vw;top:50%;transform:translateY(-50%);width:min(52vw,88vh);height:auto}.still[hidden]{display:none}
 @media(max-width:860px){.still{left:0;right:0;top:0;transform:none;width:100%;height:max(44svh,240px);object-fit:contain}#top .still{height:max(27svh,190px)}}
@@ -126,6 +135,7 @@ section{scroll-snap-align:start}
   <a href="#writeups"><span class="ic"><svg class="o" viewBox="0 0 24 24" fill="none" aria-hidden="true"><g stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M 5.114 13.6666 H 4.3333 C 3.2293 13.6666 2.3333 14.5626 2.3333 15.6666 C 2.3333 16.7706 3.2293 17.6666 4.3333 17.6666 H 19.6666 C 20.7706 17.6666 21.6666 18.5626 21.6666 19.6666 C 21.6666 20.7706 20.7706 21.6666 19.6666 21.6666 H 17"/><path d="M 9 13.6666 C 9 13.6666 12.1117 13.5549 13.212 12.4546 L 19.712 5.9547 C 20.5403 5.1263 20.5403 3.7831 19.712 2.9547 C 18.8836 2.1263 17.5404 2.1263 16.712 2.9547 L 10.212 9.4547 C 9.1745 10.4921 9 13.6666 9 13.6666 Z"/></g></svg><svg class="f" viewBox="0 0 24 24" fill="none" aria-hidden="true"><g fill="currentColor"><path d="M 9.1146 14.552 C 9.6346 14.544 12.3066 14.4413 13.4893 13.2586 L 20.4893 6.2587 C 21.6133 5.1333 21.6133 3.3027 20.4893 2.1773 C 19.3973 1.088 17.496 1.0893 16.408 2.1773 L 9.408 9.1786 C 8.2253 10.36 8.124 13.016 8.1146 13.536 C 8.1106 13.8066 8.216 14.068 8.408 14.2586 C 8.596 14.4466 8.8506 14.552 9.1146 14.552 Z"/><path fill-rule="evenodd" clip-rule="evenodd" d="M 1.3333 15.6666 C 1.3333 14.0104 2.677 12.6666 4.3333 12.6666 H 5.114 C 5.6663 12.6666 6.114 13.1144 6.114 13.6666 C 6.114 14.2189 5.6663 14.6666 5.114 14.6666 H 4.3333 C 3.7816 14.6666 3.3333 15.1149 3.3333 15.6666 C 3.3333 16.2184 3.7816 16.6666 4.3333 16.6666 H 19.6666 C 21.3229 16.6666 22.6666 18.0104 22.6666 19.6666 C 22.6666 21.3229 21.3229 22.6666 19.6666 22.6666 H 17 C 16.4477 22.6666 16 22.2189 16 21.6666 C 16 21.1143 16.4477 20.6666 17 20.6666 H 19.6666 C 20.2183 20.6666 20.6666 20.2183 20.6666 19.6666 C 20.6666 19.1149 20.2183 18.6666 19.6666 18.6666 H 4.3333 C 2.677 18.6666 1.3333 17.3229 1.3333 15.6666 Z"/></g></svg></span><span class="t">Write-ups</span></a>
  </nav>
 </header>
+<div id="bar" aria-hidden="true" hidden><i></i></div>
 <main>
 <div class="view home" id="home">
 <section id="top" data-f="0"><div class="copy">
@@ -515,7 +525,7 @@ const frame=now=>{
 const ray=new THREE.Raycaster(),plane=new THREE.Plane(new THREE.Vector3(0,0,1),0);
 addEventListener('pointermove',e=>{if(e.pointerType!=='touch'){mx=e.clientX/W*2-1;my=e.clientY/H*2-1}},{passive:true});
 addEventListener('click',e=>{
-  if(still.matches||e.target.closest('a,button,input,label'))return;
+  if(still.matches||e.target.closest('a,button,input,label,#bar'))return;
   ray.setFromCamera({x:e.clientX/W*2-1,y:1-e.clientY/H*2},cam);
   if(ray.ray.intersectPlane(plane,v)){g.worldToLocal(v);U.uHit.value.set([v.x,v.y,v.z],hit*3);U.uAge.value[hit]=0;hit=(hit+1)%HITS}});
 addEventListener('resize',size);addEventListener('load',measure);document.fonts.ready.then(measure);
@@ -539,7 +549,8 @@ const stops=()=>{const end=document.documentElement.scrollHeight-innerHeight,s=[
   return [...new Set(s.map(v=>Math.round(Math.min(v,end))))].sort((a,b)=>a-b)};
 const endGlide=()=>{cancelAnimationFrame(glide.on);glide.on=0;document.documentElement.style.scrollSnapType=''};
 const step=dir=>{const y=scrollY,all=stops(),to=dir>0?all.find(v=>v>y+30):all.reverse().find(v=>v<y-30);
-  if(to===undefined)return;
+  if(to!==undefined)glideTo(to)};
+const glideTo=to=>{const y=scrollY;
   endGlide();document.documentElement.style.scrollSnapType='none';
   const t0=performance.now(),ms=800;glide.until=t0+ms;
   const f=t=>{const k=Math.min(1,Math.max(0,(t-t0)/ms)),e=k<.5?4*k*k*k:1-Math.pow(2-2*k,3)/2;
@@ -564,6 +575,24 @@ addEventListener('keydown',e=>{
   const d={ArrowDown:1,PageDown:1,ArrowUp:-1,PageUp:-1}[e.key]||(e.key===' '&&!e.target.closest?.('a')?(e.shiftKey?-1:1):0);
   if(!d)return;e.preventDefault();if(performance.now()>=glide.until)step(d)});
 for(const ev of ['pointerdown','hashchange','resize'])addEventListener(ev,endGlide);
+// Glass scrollbar: the droplet follows the page, stretches with speed, and can be dragged
+{const box=$('bar'),blob=box.firstElementChild,root=document.documentElement;
+ let len=0,room=0,end=0,seen=scrollY,pull=0,tick=0,idle=0,grab=null;
+ const fit=()=>{const H=root.clientHeight;end=root.scrollHeight-H;box.hidden=end<8;const t=box.clientHeight-4;len=Math.min(t*.4,Math.max(40,t*H/root.scrollHeight));room=t-len;draw()};
+ const draw=()=>{const s=pull*Math.min(1,room/80),y=end>0?Math.min(1,Math.max(0,scrollY/end))*room:0,top=Math.max(0,y-Math.max(0,s)),low=Math.min(room+len,y+len-Math.min(0,s));
+   blob.style.height=low-top+'px';blob.style.transform=`translateY(${2+top}px)`};
+ const run=()=>{const v=scrollY-seen;seen=scrollY;pull=still.matches?0:pull+(Math.max(-26,Math.min(26,v*.9))-pull)*.25;draw();
+   tick=Math.abs(pull)>.3||v?requestAnimationFrame(run):0;if(!tick){pull=0;draw()}};
+ addEventListener('scroll',()=>{if(!tick)tick=requestAnimationFrame(run);box.classList.add('on');clearTimeout(idle);idle=setTimeout(()=>box.classList.remove('on'),900)},{passive:true});
+ const go=y=>scrollTo({top:(y-2)/room*end,behavior:'instant'});
+ box.addEventListener('pointerdown',e=>{if(e.button)return;e.preventDefault();e.stopPropagation();endGlide();const y=e.clientY-box.getBoundingClientRect().top,now=scrollY/end*room+2;
+   root.style.scrollSnapType='none';box.setPointerCapture(e.pointerId);box.classList.add('drag');
+   grab=e.target===blob?y-now:len/2;if(e.target!==blob)go(y-grab)});
+ box.addEventListener('pointermove',e=>{if(grab!==null)go(e.clientY-box.getBoundingClientRect().top-grab)});
+ const drop=()=>{if(grab===null)return;grab=null;box.classList.remove('drag');root.style.scrollSnapType='';
+   if(paged()){const near=stops().reduce((a,b)=>Math.abs(b-scrollY)<Math.abs(a-scrollY)?b:a);if(Math.abs(near-scrollY)>2)glideTo(near)}};
+ for(const ev of ['pointerup','pointercancel','lostpointercapture'])box.addEventListener(ev,drop);
+ root.classList.add('sb');box.hidden=false;new ResizeObserver(fit).observe(document.querySelector('main'));addEventListener('resize',fit);addEventListener('hashchange',()=>requestAnimationFrame(fit));fit()}
 $('b-run').addEventListener('click',()=>{run=0});
 size();route(true);requestAnimationFrame(frame);
 }else route(true);
