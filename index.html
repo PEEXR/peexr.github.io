@@ -573,7 +573,7 @@ const stills=on=>{$('scene').style.display=$('labels').style.display=on?'none':'
   for(const m of document.querySelectorAll('.still'))m.hidden=!on};
 if(!gl)stills(true);
 
-const U={uFrom:{value:0},uTo:{value:0},uMix:{value:0},uTime:{value:0},uPx:{value:1},uLies:{value:654},uHarm:{value:0},uRun:{value:-1},
+const U={uFrom:{value:0},uTo:{value:0},uMix:{value:0},uTime:{value:0},uPx:{value:1},uLies:{value:654},uHarm:{value:0},uRun:{value:.3},uGlow:{value:1},
   uHit:{value:new Float32Array(HITS*3)},uAge:{value:new Float32Array(HITS).fill(99)},uDose:{value:.6},uLook:{value:[0,0]},uLit:{value:new Float32Array(6)},
   uOne:{value:[0,0,0]},uTwo:{value:[0,0,0]},uSeen:{value:new Float32Array(10)},
   uInk:{value:[.25,.1,.06]},uMist:{value:[.79,.54,.39]},uHot:{value:[.8,.15,.07]}};
@@ -596,7 +596,7 @@ const vert=`precision highp float;
 #define HITS 10
 uniform mat4 projectionMatrix,modelViewMatrix;
 attribute vec3 position,p1,p2,p3,p4,p5,p6; attribute vec4 p7,p8,p9; uniform vec3 uOne,uTwo; uniform float uSeen[10]; attribute vec2 aTalk,aJob; attribute vec3 aHero; uniform vec2 uLook; uniform float uLit[6]; attribute vec4 aFlow,aMeta;
-uniform float uFrom,uTo,uMix,uTime,uPx,uLies,uHarm,uRun,uDose,uAge[HITS]; uniform vec3 uHit[HITS],uInk,uMist,uHot;
+uniform float uFrom,uTo,uMix,uTime,uPx,uLies,uHarm,uRun,uGlow,uDose,uAge[HITS]; uniform vec3 uHit[HITS],uInk,uMist,uHot;
 varying vec3 vC; varying float vA;
 float W(float f,float t){return (abs(uFrom-f)<.5?1.-t:0.)+(abs(uTo-f)<.5?t:0.);}
 float band(float f,float c,float w){float d=(f-c)/w;return exp(-d*d);}
@@ -655,7 +655,7 @@ void main(){
   vec3 c2=mix(mix(uMist,uMist*.86,step(1.5,aFlow.z)),uInk,lit); c2=mix(c2,uHot,harm*uHarm);
   float tile=step(1.5,aFlow.z), a2=mix(mix(.3,.75,tile),.92,lit), s2=mix(mix(.8,1.25,tile),1.3,lit)+harm*uHarm*3.;
   // 3: a token travels the 48 passes
-  float at=uRun<0.?fract(uTime*.045):uRun, tk=band(aFlow.w,at,.014), tail=smoothstep(at-.22,at,aFlow.w)*step(aFlow.w,at);
+  float at=uRun, tk=uGlow*band(aFlow.w,at,.014), tail=uGlow*smoothstep(at-.22,at,aFlow.w)*step(aFlow.w,at);
   float inl=step(5./48.,aFlow.w)*step(aFlow.w,41./48.);
   vec3 c3=mix(mix(uMist,uInk,inl*.55+tail*.45),uHot,tk); float a3=.45+.3*tail+.5*tk, s3=1.+tail*.4+tk*1.8;
   // eight runs: feedback flows down the beams, reviewed runs are lighter
@@ -701,7 +701,15 @@ $('scene').addEventListener('webglcontextlost',e=>{e.preventDefault();alive=fals
 $('scene').addEventListener('webglcontextrestored',async()=>{await start();if(alive)size()});
 
 let secs=[],slots=[],mid=[],rev=0,vh=1,vw=1,gy=0,gs=1,fade=1,shown=1,crisp=2,slow=16,calmFrames=0,moved=0,sig='';
-let W=1,H=1,wide=true,scale=1,px=0,py=0,mx=0,my=0,s=0,first=true,last=0,run=-1,spin=0;
+let W=1,H=1,wide=true,scale=1,px=0,py=0,mx=0,my=0,s=0,first=true,last=0,spin=0;
+// The looped model's token drifts slowly; the button fades it out and sends a quick one from the start.
+// Both enter and leave beyond the ends of the path, tail included, so the change of pace is never seen.
+const token={at:.3,glow:1,quick:false,called:false};
+const travel=(dt,calm)=>{const k=token;
+  if(k.called){k.glow-=dt/.25;if(k.glow<=0){k.glow=0;k.at=-.04;k.quick=true;k.called=false}}else k.glow=Math.min(1,k.glow+dt/.35);
+  if(calm&&!k.quick&&!k.called)k.at=.5;
+  else{k.at+=dt*(k.quick?1/5.5:.045);if(k.at>1.24){k.at=calm?.5:-.04;k.quick=false;k.glow=0}}
+  U.uRun.value=k.at;U.uGlow.value=k.glow};
 // On phones a section's model sits in the gap above its text and scrolls away with it
 const measure=()=>{rev++;slots=secs.map(e=>({top:e.offsetTop,h:parseFloat(getComputedStyle(e).paddingTop)}));
   const end=document.documentElement.scrollHeight-innerHeight*.5;
@@ -741,7 +749,7 @@ const frame=now=>{
   // 120 and 144 Hz screens only need every other frame while nothing is being moved
   if(gap<12&&!jump&&Math.abs(to-s)<.002&&now-moved>500)return;
   // with reduced motion the scene only redraws when something changed
-  if(calm){const now=[scrollY,rev,looks,logo,liesTo,harmTo,run,twin.n,dose.value,form].join();if(now===sig&&!first&&!jump)return;sig=now}else sig='';
+  if(calm){const now=[scrollY,rev,looks,logo,liesTo,harmTo,token.at,token.glow,token.called,twin.n,dose.value,form].join();if(now===sig&&!first&&!jump)return;sig=now}else sig='';
   // a device that can't keep up gets a slightly softer picture instead of a jerky one
   if(gap<250){slow+=(gap-slow)*.05;if(++calmFrames>90&&slow>40&&Math.min(devicePixelRatio||1,crisp)>1){crisp=Math.max(1,Math.min(devicePixelRatio,crisp)*.75);calmFrames=0;slow=16;sharpen()}}
   const dt=Math.min(.05,gap/1000||.016);last=now;
@@ -759,8 +767,7 @@ const frame=now=>{
   for(let i=0;i<6;i++)U.uLit.value[i]=lerp(U.uLit.value[i],i===lit?1:0,k(4));
   U.uDose.value=lerp(U.uDose.value,dose.value/100,k(5));
   U.uLies.value=lerp(U.uLies.value,liesTo,k(3));U.uHarm.value=lerp(U.uHarm.value,harmTo,k(3.5));
-  if(run>=0){run+=dt/5.5;if(run>1.05)run=-1}
-  U.uRun.value=calm&&run<0?.5:run;
+  travel(dt,calm);
   if(A===7||B===7){if(calm)twin.hop=1;else playOn(dt);const e=twin.hop*twin.hop*(3-2*twin.hop);
     [U.uOne,U.uTwo].forEach((u,b)=>{const a=cell(b,twin.from[b]),c=cell(b,twin.at[b]);u.value=a.map((v,k)=>lerp(v,c[k],e)+(k===1?.23+.4*Math.sin(Math.PI*e):0))});
     for(let i=0;i<10;i++)U.uSeen.value[i]=twin.seen[i<5?0:1]>>(i%5*5)&31}
@@ -796,7 +803,7 @@ new ResizeObserver(measure).observe(document.querySelector('main'));
 for(const a of document.querySelectorAll('[data-logo]')){
   for(const e of ['pointerenter','focus'])a.addEventListener(e,()=>{logo=+a.dataset.logo});
   for(const e of ['pointerleave','blur'])a.addEventListener(e,()=>{logo=-1})}
-$('b-run').addEventListener('click',()=>{run=0});
+$('b-run').addEventListener('click',()=>{token.called=true});
 await start();size();onView(views.find(e=>!e.hidden),true);requestAnimationFrame(frame);
 }
 }));
